@@ -1,0 +1,5 @@
+failure_id,start,end,type,severity,maintenance_note_raw,note
+1,2020-04-18 00:00:00,2020-04-18 23:59:00,Air leak,High stress,,"Source table numbers this row #1. No maintenance note in the source. failure_id assigned by project."
+2,2020-05-29 23:30:00,2020-05-30 06:00:00,Air leak,High stress,Maintenance on 30Apr at 12:00,"Source table numbers this row #1 (duplicate). Note date 30Apr precedes the failure by a month: probably a typo for 30 May (assumption, not confirmed). failure_id assigned by project."
+3,2020-06-05 10:00:00,2020-06-07 14:30:00,Air leak,High stress,Maintenance on 8Jun at 16:00,"Source table numbers this row #3. failure_id assigned by project."
+4,2020-07-15 14:30:00,2020-07-15 19:00:00,Air leak,High stress,Maintenance on 16Jul at 00:00,"Source table numbers this row #4. failure_id assigned by project."
