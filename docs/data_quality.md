@@ -109,7 +109,8 @@ what the file shows, and how the project handles it.
 - **Measured:** consecutive timestamps are not exactly 10 s apart while the
   `Unnamed: 0` index always advances by exactly 10 samples. Step counts:
   10 s: 1,337,521; 9 s: 128,277; 12 s: 38,321; 13 s: 7,988; 11 s: 4,471;
-  the remaining steps are larger (gaps).
+  the rest are 2 steps of 8 s, 36 steps of 14 to 30 s, and longer steps
+  up to the gaps of 3.2.
 - **Handling:** time windows are computed from `timestamp`, never by counting
   rows. The replay producer uses the nominal 10 s step, and this
   approximation is documented. Detection delays are therefore quoted with a
