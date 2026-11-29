@@ -1,0 +1,88 @@
+# MongoDB sharded cluster for the MetroPT-3 streaming pipeline.
+# 2 shards x 3-member replica sets + 1-member config server + 1 mongos.
+# See docs/decisions/0001-cluster-topology.md for the reasoning.
+name: metropt
+
+x-mongo: &mongo
+  image: mongo:8.0.38
+  restart: unless-stopped
+
+services:
+  # ---- Config server (single member: development only) ----
+  cfg1:
+    <<: *mongo
+    command: ["mongod", "--configsvr", "--replSet", "cfgRS", "--port", "27019", "--bind_ip_all", "--wiredTigerCacheSizeGB", "0.25"]
+    volumes:
+      - cfg1-data:/data/db
+
+  # ---- Shard 1 ----
+  s1a:
+    <<: *mongo
+    command: ["mongod", "--shardsvr", "--replSet", "shard1RS", "--port", "27018", "--bind_ip_all", "--wiredTigerCacheSizeGB", "0.25"]
+    volumes:
+      - s1a-data:/data/db
+  s1b:
+    <<: *mongo
+    command: ["mongod", "--shardsvr", "--replSet", "shard1RS", "--port", "27018", "--bind_ip_all", "--wiredTigerCacheSizeGB", "0.25"]
+    volumes:
+      - s1b-data:/data/db
+  s1c:
+    <<: *mongo
+    command: ["mongod", "--shardsvr", "--replSet", "shard1RS", "--port", "27018", "--bind_ip_all", "--wiredTigerCacheSizeGB", "0.25"]
+    volumes:
+      - s1c-data:/data/db
+
+  # ---- Shard 2 ----
+  s2a:
+    <<: *mongo
+    command: ["mongod", "--shardsvr", "--replSet", "shard2RS", "--port", "27018", "--bind_ip_all", "--wiredTigerCacheSizeGB", "0.25"]
+    volumes:
+      - s2a-data:/data/db
+  s2b:
+    <<: *mongo
+    command: ["mongod", "--shardsvr", "--replSet", "shard2RS", "--port", "27018", "--bind_ip_all", "--wiredTigerCacheSizeGB", "0.25"]
+    volumes:
+      - s2b-data:/data/db
+  s2c:
+    <<: *mongo
+    command: ["mongod", "--shardsvr", "--replSet", "shard2RS", "--port", "27018", "--bind_ip_all", "--wiredTigerCacheSizeGB", "0.25"]
+    volumes:
+      - s2c-data:/data/db
+
+  # ---- Router ----
+  # Published on 127.0.0.1:27117 so it does not clash with a local mongod on 27017.
+  # It may exit until the config replica set is initialised, hence on-failure.
+  mongos:
+    image: mongo:8.0.38
+    restart: on-failure
+    command: ["mongos", "--configdb", "cfgRS/cfg1:27019", "--bind_ip_all", "--port", "27017"]
+    ports:
+      - "127.0.0.1:27117:27017"
+    depends_on:
+      - cfg1
+
+  # ---- One-shot bootstrap (exits when done; not a running node) ----
+  cluster-init:
+    image: mongo:8.0.38
+    restart: "no"
+    entrypoint: ["mongosh", "--nodb", "--quiet", "--file", "/init/init-cluster.js"]
+    volumes:
+      - ./infra/init-cluster.js:/init/init-cluster.js:ro
+    depends_on:
+      - cfg1
+      - s1a
+      - s1b
+      - s1c
+      - s2a
+      - s2b
+      - s2c
+      - mongos
+
+volumes:
+  cfg1-data:
+  s1a-data:
+  s1b-data:
+  s1c-data:
+  s2a-data:
+  s2b-data:
+  s2c-data:
